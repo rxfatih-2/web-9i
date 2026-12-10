@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ruang Alumni 9I — Arsip & Cerita</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -148,7 +148,6 @@
         </div>
     </div>
 
-    <!-- Audio Player (Tetap aktif di latar belakang saat scroll) -->
     <audio id="bg-music" preload="auto" crossorigin="anonymous"></audio>
 
     <!-- Navbar -->
@@ -165,7 +164,6 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Kontrol Multi-Lagu + Equalizer Ketukan -->
                 <div class="flex items-center rounded-full border border-stone-300 bg-white/90 shadow-sm overflow-hidden">
                     <button id="music-btn" type="button" onclick="toggleMusic()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 hover:bg-white text-[11px] sm:text-xs font-medium transition" title="Putar / Jeda Backsound">
                         <span id="eq-indicator" class="eq-bars hidden shrink-0">
@@ -191,7 +189,6 @@
                     <span>Upload</span>
                 </button>
 
-                <!-- Tombol Logout / Kunci Gerbang -->
                 <button type="button" onclick="logoutGate()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full border border-stone-300 bg-white/80 hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-[11px] sm:text-xs font-medium transition" title="Keluar & Kunci Gerbang">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Keluar</span>
@@ -230,7 +227,6 @@
             </div>
         </div>
 
-        <!-- Filter & Search -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pt-5 sm:pt-6">
             <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 max-w-full" id="mood-filters">
                 <button data-filter="ALL" class="filter-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-white transition">Semua</button>
@@ -317,7 +313,7 @@
                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">Vibe Lagu (Opsional)</label>
                     <div class="relative">
                         <i data-lucide="music" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="song-input" placeholder="Misal: Tulus - Monokrom"
+                        <input type="text" id="song-input" placeholder="Misal: Beauty and the beat"
                             class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-ink">
                     </div>
                 </div>
@@ -380,7 +376,7 @@
         </div>
     </div>
 
-    <!-- LIGHTBOX MODAL -->
+    <!-- LIGHTBOX MODAL (Anti "This video is unavailable") -->
     <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/90 backdrop-blur-md p-3 sm:p-4">
         <div class="bg-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
             <div id="lightbox-media" class="md:col-span-7 bg-black flex items-center justify-center max-h-[45vh] md:max-h-[90vh] overflow-hidden"></div>
@@ -394,15 +390,20 @@
                     </div>
                     <p id="lb-caption" class="font-serif text-xl sm:text-3xl leading-snug text-ink mb-4"></p>
 
-                    <!-- Player Vibe Lagu YouTube -->
                     <div id="lb-song-box" class="hidden flex-col gap-2.5 p-3.5 rounded-2xl bg-white border border-stone-200 text-xs text-stone-700 mb-4">
                         <div class="flex items-center gap-2">
                             <i data-lucide="disc-3" class="w-4 h-4 text-accent animate-spin shrink-0"></i>
                             <span id="lb-song" class="font-semibold"></span>
                         </div>
+                        <audio id="lb-vibe-audio" controls class="hidden w-full h-9"></audio>
                         <div id="lb-yt-wrapper" class="hidden w-full aspect-video rounded-xl overflow-hidden bg-black">
                             <iframe id="lb-yt-frame" class="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
                         </div>
+                        <a id="lb-yt-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink hover:bg-accent text-white font-semibold text-xs transition">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span id="lb-yt-link-label">Buka Lagu di YouTube</span>
+                        </a>
                     </div>
                 </div>
 
@@ -419,7 +420,6 @@
             </div>
         </div>
     </div>
-
     <script>
         lucide.createIcons();
 
@@ -657,8 +657,17 @@
             const modal = document.getElementById("lightbox-modal");
             const ytFrame = document.getElementById("lb-yt-frame");
             const ytWrapper = document.getElementById("lb-yt-wrapper");
+            const vibeAudio = document.getElementById("lb-vibe-audio");
 
             document.getElementById("lightbox-media").innerHTML = "";
+
+            if (vibeAudio) {
+                vibeAudio.pause();
+                vibeAudio.removeAttribute("src");
+                vibeAudio.load();
+                vibeAudio.classList.add("hidden");
+            }
+
             if (ytFrame) ytFrame.src = "";
             if (ytWrapper) ytWrapper.classList.add("hidden");
 
@@ -690,7 +699,6 @@
                 : `<img src="${url}" class="max-h-48 mx-auto rounded-xl object-contain">`;
         });
     </script>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -712,6 +720,10 @@
         // =====================================================================
         const CLOUDINARY_CLOUD_NAME = "py6unagh";
         const CLOUDINARY_UPLOAD_PRESET = "kenangan_9i";
+
+        // Opsional: daftarkan lagu spesifik kalau mau pakai file/link MP3 atau ID YouTube langsung
+        // Contoh: "beauty and the beat": { ytId: "n4tK7LYgtI0" } atau { mp3: "lagu1.mp3" }
+        const CUSTOM_VIBE_MAP = {};
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
@@ -935,6 +947,9 @@
             const bgAudio = document.getElementById("bg-music");
             const ytWrapper = document.getElementById("lb-yt-wrapper");
             const ytFrame = document.getElementById("lb-yt-frame");
+            const vibeAudio = document.getElementById("lb-vibe-audio");
+            const ytLink = document.getElementById("lb-yt-link");
+            const ytLinkLabel = document.getElementById("lb-yt-link-label");
 
             if (bgAudio && !bgAudio.paused) {
                 wasBacksoundPlayingBeforeLightbox = true;
@@ -957,19 +972,33 @@
             const songBox = document.getElementById("lb-song-box");
             const vibeText = (item.song_vibe || "").trim();
 
+            vibeAudio.pause();
+            vibeAudio.removeAttribute("src");
+            vibeAudio.classList.add("hidden");
+            ytFrame.src = "";
+            ytWrapper.classList.add("hidden");
+
             if (vibeText) {
                 songBox.classList.remove("hidden");
                 songBox.classList.add("flex");
                 document.getElementById("lb-song").innerText = `Vibe Lagu: ${vibeText}`;
 
-                const queryEncoded = encodeURIComponent(vibeText);
-                ytFrame.src = `https://www.youtube.com/embed?listType=search&list=${queryEncoded}&rel=0`;
-                ytWrapper.classList.remove("hidden");
+                const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(vibeText)}`;
+                ytLink.href = searchUrl;
+                ytLinkLabel.innerText = `Cari "${vibeText}" di YouTube`;
+
+                const custom = CUSTOM_VIBE_MAP[vibeText.toLowerCase()];
+                if (custom?.mp3) {
+                    vibeAudio.classList.remove("hidden");
+                    vibeAudio.src = custom.mp3;
+                    vibeAudio.play().catch(() => {});
+                } else if (custom?.ytId) {
+                    ytWrapper.classList.remove("hidden");
+                    ytFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(custom.ytId)}?autoplay=1&rel=0`;
+                }
             } else {
                 songBox.classList.add("hidden");
                 songBox.classList.remove("flex");
-                ytWrapper.classList.add("hidden");
-                ytFrame.src = "";
             }
 
             modal.classList.remove("hidden");
