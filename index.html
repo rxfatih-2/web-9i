@@ -52,24 +52,39 @@
 </head>
 <body class="font-sans antialiased selection:bg-accent selection:text-white">
 
+    <!-- Audio Player -->
+    <audio id="bg-music" preload="auto"></audio>
+
     <nav class="sticky top-0 z-40 backdrop-blur-md bg-canvas/85 border-b border-stone-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 shrink-0">
                 <div class="w-10 h-10 rounded-full bg-ink text-canvas flex items-center justify-center font-serif text-2xl italic">9i</div>
                 <div>
                     <span class="font-bold tracking-tight text-lg block leading-none">ARSIP 9I</span>
-                    <span class="text-xs text-stone-500 tracking-widest uppercase">Kapsul Waktu Digital</span>
+                    <span class="text-xs text-stone-500 tracking-widest uppercase hidden sm:block">Kapsul Waktu Digital</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
-                <button id="random-btn" class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-full border border-stone-300 bg-white/70 hover:bg-white text-sm font-medium transition shadow-sm">
+            <div class="flex items-center gap-2">
+                <!-- Kontrol Multi-Lagu: Play/Pause & Ganti Lagu -->
+                <div class="flex items-center rounded-full border border-stone-300 bg-white/85 shadow-sm overflow-hidden">
+                    <button id="music-btn" type="button" onclick="toggleMusic()" class="flex items-center gap-2 px-3 py-2 hover:bg-white text-xs font-medium transition" title="Putar / Jeda Backsound">
+                        <i id="music-icon" data-lucide="volume-x" class="w-4 h-4 text-stone-500 shrink-0"></i>
+                        <span id="music-label" class="max-w-[90px] sm:max-w-[140px] truncate">Backsound</span>
+                    </button>
+                    <button id="next-song-btn" type="button" onclick="nextSong(true)" class="px-2.5 py-2 border-l border-stone-200 hover:bg-stone-100 text-stone-700 transition" title="Ganti Lagu">
+                        <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <button id="random-btn" type="button" class="hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-full border border-stone-300 bg-white/70 hover:bg-white text-sm font-medium transition shadow-sm">
                     <i data-lucide="shuffle" class="w-4 h-4 text-accent"></i>
                     <span>Putar Kenangan Acak</span>
                 </button>
-                <button onclick="toggleUploadModal(true)" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink hover:bg-accent text-white text-sm font-semibold transition-all duration-300 shadow-md">
+
+                <button type="button" onclick="toggleUploadModal(true)" class="flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full bg-ink hover:bg-accent text-white text-xs sm:text-sm font-semibold transition-all duration-300 shadow-md shrink-0">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Abadikan Momen</span>
+                    <span>Abadikan</span>
                 </button>
             </div>
         </div>
@@ -237,6 +252,72 @@
 
     <script>
         lucide.createIcons();
+
+        // =====================================================================
+        // DAFTAR BEBERAPA LAGU BACKSOUND (Ganti judul & file .mp3 sesuai milikmu)
+        // =====================================================================
+        const PLAYLIST_9I = [
+            { title: "Lagu Kenangan 1", url: "hindia.mp3" },
+            { title: "Lagu Kenangan 2", url: "anak.mp3" },
+            { title: "Lagu Kenangan 3", url: "tulus.mp3" }
+        ];
+
+        const bgMusic = document.getElementById('bg-music');
+        bgMusic.volume = 0.4;
+        let currentSongIndex = 0;
+
+        function loadSong(index) {
+            if (PLAYLIST_9I.length === 0) return;
+            currentSongIndex = (index + PLAYLIST_9I.length) % PLAYLIST_9I.length;
+            bgMusic.src = PLAYLIST_9I[currentSongIndex].url;
+            if (bgMusic.paused) {
+                document.getElementById('music-label').innerText = PLAYLIST_9I[currentSongIndex].title;
+            }
+        }
+
+        function updateMusicUI(isPlaying) {
+            const label = document.getElementById('music-label');
+            const icon = document.getElementById('music-icon');
+            const songTitle = PLAYLIST_9I[currentSongIndex]?.title || "Backsound";
+            label.innerText = isPlaying ? songTitle : "Backsound";
+            icon.setAttribute('data-lucide', isPlaying ? 'volume-2' : 'volume-x');
+            icon.classList.toggle('text-accent', isPlaying);
+            icon.classList.toggle('text-stone-500', !isPlaying);
+            lucide.createIcons();
+        }
+
+        function toggleMusic() {
+            if (!bgMusic.src) loadSong(currentSongIndex);
+
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    updateMusicUI(true);
+                }).catch(() => {
+                    alert(`File "${PLAYLIST_9I[currentSongIndex].url}" belum ditemukan atau belum bisa diputar.`);
+                });
+            } else {
+                bgMusic.pause();
+                updateMusicUI(false);
+            }
+        }
+
+        function nextSong(shouldPlay = true) {
+            loadSong(currentSongIndex + 1);
+            if (shouldPlay) {
+                bgMusic.play().then(() => {
+                    updateMusicUI(true);
+                }).catch(() => {
+                    updateMusicUI(false);
+                });
+            }
+        }
+
+        // Otomatis lanjut ke lagu berikutnya saat satu lagu selesai
+        bgMusic.addEventListener('ended', () => nextSong(true));
+
+        // Siapkan lagu pertama saat halaman dibuka
+        loadSong(0);
+
         function toggleUploadModal(show) {
             const modal = document.getElementById('upload-modal');
             modal.classList.toggle('hidden', !show);
@@ -279,7 +360,7 @@
         };
 
         // =====================================================================
-        // 2. GANTI DENGAN CLOUDINARY KAMU (UNTUK UPLOAD FOTO & VIDEO GRATIS)
+        // 2. GANTI DENGAN CLOUDINARY KAMU
         // =====================================================================
         const CLOUDINARY_CLOUD_NAME = "py6unagh";
         const CLOUDINARY_UPLOAD_PRESET = "kenangan_9i";
@@ -364,7 +445,6 @@
             lucide.createIcons();
         }
 
-        // Upload ke Cloudinary lalu simpan ke Firestore
         document.getElementById('upload-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const file = document.getElementById('file-input').files[0];
