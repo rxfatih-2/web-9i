@@ -42,18 +42,37 @@
             background-size: 24px 24px;
             --beat-scale: 1;
             --beat-glow: 0px;
+            --eq-1: 35%;
+            --eq-2: 65%;
+            --eq-3: 45%;
         }
 
         .beat-badge {
-            transform: scale(calc(1 + (var(--beat-scale) - 1) * 1.4));
+            transform: scale(calc(1 + (var(--beat-scale) - 1) * 1.6));
             transition: transform 60ms ease-out;
         }
 
         .beat-card {
             transform: scale(var(--beat-scale));
-            box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.08), 0 0 0 var(--beat-glow) rgba(217, 93, 57, 0.14);
+            box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.08), 0 0 0 var(--beat-glow) rgba(217, 93, 57, 0.16);
             transition: transform 70ms ease-out, box-shadow 90ms ease-out;
         }
+
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background-color: #D95D39;
+            transition: height 75ms ease-out;
+        }
+        .eq-bar:nth-child(1) { height: var(--eq-1); }
+        .eq-bar:nth-child(2) { height: var(--eq-2); }
+        .eq-bar:nth-child(3) { height: var(--eq-3); }
 
         .masonry-grid {
             column-count: 1;
@@ -84,7 +103,7 @@
 <body class="font-sans antialiased selection:bg-accent selection:text-white">
 
     <!-- GERBANG MASUK ALUMNI 9I -->
-    <div id="alumni-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 backdrop-blur-md p-4 transition-opacity duration-500">
+    <div id="alumni-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 backdrop-blur-md p-4 transition-opacity duration-300">
         <div class="w-full max-w-md rounded-3xl bg-canvas text-ink border border-stone-300 p-6 sm:p-8 shadow-2xl">
             <div class="flex items-center justify-between mb-5">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold uppercase tracking-wider">
@@ -129,7 +148,7 @@
         </div>
     </div>
 
-    <!-- Audio Player -->
+    <!-- Audio Player (Tetap aktif di latar belakang saat scroll) -->
     <audio id="bg-music" preload="auto" crossorigin="anonymous"></audio>
 
     <!-- Navbar -->
@@ -146,25 +165,36 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Kontrol Multi-Lagu Beat-Reactive -->
+                <!-- Kontrol Multi-Lagu + Equalizer Ketukan -->
                 <div class="flex items-center rounded-full border border-stone-300 bg-white/90 shadow-sm overflow-hidden">
                     <button id="music-btn" type="button" onclick="toggleMusic()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 hover:bg-white text-[11px] sm:text-xs font-medium transition" title="Putar / Jeda Backsound">
+                        <span id="eq-indicator" class="eq-bars hidden shrink-0">
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                            <span class="eq-bar"></span>
+                        </span>
                         <i id="music-icon" data-lucide="volume-x" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-stone-500 shrink-0"></i>
-                        <span id="music-label" class="max-w-[64px] sm:max-w-[130px] truncate">Musik</span>
+                        <span id="music-label" class="max-w-[58px] sm:max-w-[120px] truncate">Musik</span>
                     </button>
                     <button id="next-song-btn" type="button" onclick="nextSong(true)" class="px-2 sm:px-2.5 py-2 border-l border-stone-200 hover:bg-stone-100 text-stone-700 transition" title="Ganti Lagu">
                         <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
 
-                <button id="random-btn" type="button" class="hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-full border border-stone-300 bg-white/70 hover:bg-white text-sm font-medium transition shadow-sm">
-                    <i data-lucide="shuffle" class="w-4 h-4 text-accent"></i>
-                    <span>Acak Momen</span>
+                <button id="random-btn" type="button" class="hidden xl:flex items-center gap-2 px-3.5 py-2 rounded-full border border-stone-300 bg-white/70 hover:bg-white text-xs font-medium transition shadow-sm">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5 text-accent"></i>
+                    <span>Acak</span>
                 </button>
 
-                <button type="button" onclick="toggleUploadModal(true)" class="flex items-center gap-1 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-ink hover:bg-accent text-white text-[11px] sm:text-sm font-semibold transition-all duration-300 shadow-md">
+                <button type="button" onclick="toggleUploadModal(true)" class="flex items-center gap-1 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-ink hover:bg-accent text-white text-[11px] sm:text-xs font-semibold transition-all duration-300 shadow-md">
                     <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                     <span>Upload</span>
+                </button>
+
+                <!-- Tombol Logout / Kunci Gerbang -->
+                <button type="button" onclick="logoutGate()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full border border-stone-300 bg-white/80 hover:bg-red-50 hover:border-red-300 hover:text-red-700 text-[11px] sm:text-xs font-medium transition" title="Keluar & Kunci Gerbang">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Keluar</span>
                 </button>
             </div>
         </div>
@@ -300,6 +330,56 @@
         </div>
     </div>
 
+    <!-- EDIT MODAL -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-canvas w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-white">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl">Edit Cerita Momen</h3>
+                    <p class="text-[11px] text-stone-500">Perbarui cerita, suasana, atau lagu tanpa upload ulang</p>
+                </div>
+                <button onclick="closeEditModal()" class="p-2 rounded-full hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="edit-form" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" id="edit-doc-id">
+
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">Suasana Momen</label>
+                    <select id="edit-mood-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-ink">
+                        <option value="Nostalgia">✨ Haru & Kenangan</option>
+                        <option value="Kocak">😂 Kocak & Receh</option>
+                        <option value="Classmeet">🏆 Event & Kumpul</option>
+                        <option value="Study Tour">🚌 Study Tour</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">Cerita</label>
+                    <textarea id="edit-caption-input" rows="3" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-ink"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">Vibe Lagu (Opsional)</label>
+                    <input type="text" id="edit-song-input" placeholder="Judul lagu..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-ink">
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold hover:bg-stone-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="save-edit-btn" class="flex-1 py-2.5 rounded-xl bg-ink hover:bg-accent text-white text-xs sm:text-sm font-semibold transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- LIGHTBOX MODAL -->
     <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/90 backdrop-blur-md p-3 sm:p-4">
         <div class="bg-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
@@ -337,9 +417,9 @@
         lucide.createIcons();
 
         // =====================================================================
-        // GERBANG KODE RAHASIA ALUMNI 9I
+        // GERBANG ALUMNI 9I (LOGIN & LOGOUT)
         // =====================================================================
-        const KODE_RAHASIA_9I = "9ISOLID"; // Ganti dengan kode rahasia buatanmu sendiri
+        const KODE_RAHASIA_9I = "9ISOLID";
         const STORAGE_KEY_NAME = "alumni_9i_visitor_name";
         const STORAGE_KEY_UNLOCKED = "alumni_9i_unlocked";
 
@@ -357,7 +437,17 @@
             setTimeout(() => {
                 gate.classList.add("hidden");
                 gate.classList.remove("flex");
-            }, 350);
+            }, 250);
+        }
+
+        function logoutGate() {
+            localStorage.removeItem(STORAGE_KEY_UNLOCKED);
+            document.getElementById("gate-code").value = "";
+            document.getElementById("gate-error").classList.add("hidden");
+            const gate = document.getElementById("alumni-gate");
+            gate.classList.remove("hidden", "opacity-0");
+            gate.classList.add("flex");
+            lucide.createIcons();
         }
 
         document.getElementById("gate-form").addEventListener("submit", (e) => {
@@ -377,6 +467,9 @@
 
         const isUnlocked = localStorage.getItem(STORAGE_KEY_UNLOCKED) === "true";
         const savedName = localStorage.getItem(STORAGE_KEY_NAME);
+        if (savedName) {
+            document.getElementById("gate-name").value = savedName;
+        }
         if (isUnlocked && savedName) {
             document.getElementById("alumni-gate").classList.add("hidden");
             document.getElementById("alumni-greeting").innerText = `Halo, ${savedName}`;
@@ -385,7 +478,7 @@
         }
 
         // =====================================================================
-        // DAFTAR LAGU + BEAT REACTIVE ANALYSER
+        // DAFTAR LAGU + BEAT REACTIVE (TETAP BUNYI SAAT SCROLL)
         // =====================================================================
         const PLAYLIST_9I = [
             { title: "Lagu Kenangan 1", url: "hindia.mp3" },
@@ -413,7 +506,7 @@
                 const source = audioCtx.createMediaElementSource(bgMusic);
                 analyser = audioCtx.createAnalyser();
                 analyser.fftSize = 256;
-                analyser.smoothingTimeConstant = 0.72;
+                analyser.smoothingTimeConstant = 0.7;
                 source.connect(analyser);
                 analyser.connect(audioCtx.destination);
                 freqData = new Uint8Array(analyser.frequencyBinCount);
@@ -437,21 +530,29 @@
                         sum += freqData[i];
                     }
                     const avg = sum / beatBins;
-                    rawEnergy = Math.max(0, (avg - 115) / 140);
+                    rawEnergy = Math.max(0, (avg - 110) / 145);
                 } else if (!bgMusic.paused) {
-                    const pulse = (Math.sin(performance.now() * 0.0085) + 1) * 0.5;
-                    rawEnergy = Math.pow(pulse, 3) * 0.45;
+                    const pulse = (Math.sin(performance.now() * 0.009) + 1) * 0.5;
+                    rawEnergy = Math.pow(pulse, 2.5) * 0.5;
                 }
 
                 smoothBeat = rawEnergy > smoothBeat
-                    ? smoothBeat + (rawEnergy - smoothBeat) * 0.55
-                    : smoothBeat * 0.86;
+                    ? smoothBeat + (rawEnergy - smoothBeat) * 0.6
+                    : smoothBeat * 0.85;
 
-                const scale = 1 + Math.min(0.035, smoothBeat * 0.035);
-                const glow = Math.round(smoothBeat * 8);
+                const scale = 1 + Math.min(0.038, smoothBeat * 0.038);
+                const glow = Math.round(smoothBeat * 10);
+                const t = performance.now() * 0.012;
+
+                const eq1 = Math.min(100, Math.max(25, Math.round(35 + smoothBeat * 65 + Math.sin(t) * 12)));
+                const eq2 = Math.min(100, Math.max(35, Math.round(50 + smoothBeat * 50 + Math.cos(t * 1.3) * 14)));
+                const eq3 = Math.min(100, Math.max(20, Math.round(30 + smoothBeat * 70 + Math.sin(t * 0.8) * 12)));
 
                 document.body.style.setProperty("--beat-scale", scale.toFixed(4));
                 document.body.style.setProperty("--beat-glow", `${glow}px`);
+                document.body.style.setProperty("--eq-1", `${eq1}%`);
+                document.body.style.setProperty("--eq-2", `${eq2}%`);
+                document.body.style.setProperty("--eq-3", `${eq3}%`);
 
                 beatRafId = requestAnimationFrame(tick);
             };
@@ -471,11 +572,12 @@
         function updateMusicUI(isPlaying) {
             const label = document.getElementById("music-label");
             const icon = document.getElementById("music-icon");
+            const eq = document.getElementById("eq-indicator");
             const songTitle = PLAYLIST_9I[currentSongIndex]?.title || "Musik";
+
             label.innerText = isPlaying ? songTitle : "Musik";
-            icon.setAttribute("data-lucide", isPlaying ? "volume-2" : "volume-x");
-            icon.classList.toggle("text-accent", isPlaying);
-            icon.classList.toggle("text-stone-500", !isPlaying);
+            eq.classList.toggle("hidden", !isPlaying);
+            icon.classList.toggle("hidden", isPlaying);
             lucide.createIcons();
         }
 
@@ -509,6 +611,16 @@
             }
         }
 
+        // Dorong sedikit energi ketukan saat di-scroll ketika musik sedang nyala
+        window.addEventListener("scroll", () => {
+            if (!bgMusic.paused) {
+                document.body.style.setProperty("--beat-scale", "1.018");
+                setTimeout(() => {
+                    if (!bgMusic.paused) document.body.style.setProperty("--beat-scale", "1");
+                }, 90);
+            }
+        }, { passive: true });
+
         bgMusic.addEventListener("ended", () => nextSong(true));
         loadSong(0);
 
@@ -520,6 +632,11 @@
         function closeLightbox() {
             const modal = document.getElementById("lightbox-modal");
             document.getElementById("lightbox-media").innerHTML = "";
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+        function closeEditModal() {
+            const modal = document.getElementById("edit-modal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         }
@@ -539,7 +656,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // =====================================================================
         // 1. GANTI DENGAN firebaseConfig KAMU (FIRESTORE)
@@ -575,6 +692,51 @@
             console.error(error);
             document.getElementById("loading-state").innerHTML = `<p class="text-red-600 text-xs sm:text-sm">Cek kembali firebaseConfig kamu.</p>`;
         });
+
+        function openEditModalById(id) {
+            const item = allMemories.find(m => m.id === id);
+            if (!item) return;
+            document.getElementById("edit-doc-id").value = item.id;
+            document.getElementById("edit-mood-input").value = item.mood || "Nostalgia";
+            document.getElementById("edit-caption-input").value = item.caption || "";
+            document.getElementById("edit-song-input").value = item.song_vibe || "";
+
+            const modal = document.getElementById("edit-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        document.getElementById("edit-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("edit-doc-id").value;
+            const btn = document.getElementById("save-edit-btn");
+            btn.disabled = true;
+            btn.innerText = "Menyimpan...";
+
+            try {
+                await updateDoc(doc(db, "memories_9i", id), {
+                    mood: document.getElementById("edit-mood-input").value,
+                    caption: document.getElementById("edit-caption-input").value.trim(),
+                    song_vibe: document.getElementById("edit-song-input").value.trim()
+                });
+                closeEditModal();
+            } catch (err) {
+                alert("Gagal menyimpan perubahan: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Simpan Perubahan";
+            }
+        });
+
+        async function deleteMemoryById(id) {
+            const yakin = confirm("Hapus foto/video dan cerita ini dari arsip Alumni 9I?");
+            if (!yakin) return;
+            try {
+                await deleteDoc(doc(db, "memories_9i", id));
+            } catch (err) {
+                alert("Gagal menghapus: " + err.message);
+            }
+        }
 
         function renderGallery() {
             const grid = document.getElementById("gallery-grid");
@@ -619,15 +781,33 @@
                         </div>
                         <p class="text-xs sm:text-sm text-ink font-medium leading-snug line-clamp-3">${item.caption}</p>
                         ${songTag}
-                        <div class="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-stone-700 truncate max-w-[70%]">@${item.author}</span>
-                            <button class="like-btn flex items-center gap-1 text-xs text-stone-500 hover:text-accent transition shrink-0" data-id="${item.id}">
-                                <i data-lucide="heart" class="w-3.5 h-3.5 ${item.likes > 0 ? "fill-accent text-accent" : ""}"></i>
-                                <span>${item.likes || 0}</span>
-                            </button>
+                        <div class="mt-3.5 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-stone-700 truncate">@${item.author}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" class="edit-btn p-1.5 rounded-lg text-stone-400 hover:text-ink hover:bg-stone-100 transition" title="Edit Cerita">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" class="delete-btn p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition" title="Hapus Momen">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" class="like-btn flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-stone-600 hover:text-accent hover:bg-amber-50 transition">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${item.likes > 0 ? "fill-accent text-accent" : ""}"></i>
+                                    <span>${item.likes || 0}</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
+
+                card.querySelector(".edit-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openEditModalById(item.id);
+                });
+
+                card.querySelector(".delete-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    deleteMemoryById(item.id);
+                });
 
                 card.querySelector(".like-btn").addEventListener("click", async (e) => {
                     e.stopPropagation();
