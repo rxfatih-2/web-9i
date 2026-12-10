@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Digital 9I — Ruang Waktu & Kenangan</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Instrument Serif"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#F7F5F0',
+                        ink: '#18181B',
+                        accent: '#D95D39',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F5F0;
+            color: #18181B;
+            background-image: radial-gradient(#d6d3cb 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .masonry-grid { column-count: 1; column-gap: 1.5rem; }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        @media (min-width: 1280px) { .masonry-grid { column-count: 4; } }
+
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .masonry-item:hover { transform: translateY(-6px) rotate(0.4deg); }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-accent selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 backdrop-blur-md bg-canvas/85 border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-ink text-canvas flex items-center justify-center font-serif text-2xl italic">9i</div>
+                <div>
+                    <span class="font-bold tracking-tight text-lg block leading-none">ARSIP 9I</span>
+                    <span class="text-xs text-stone-500 tracking-widest uppercase">Kapsul Waktu Digital</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="random-btn" class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-full border border-stone-300 bg-white/70 hover:bg-white text-sm font-medium transition shadow-sm">
+                    <i data-lucide="shuffle" class="w-4 h-4 text-accent"></i>
+                    <span>Putar Kenangan Acak</span>
+                </button>
+                <button onclick="toggleUploadModal(true)" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink hover:bg-accent text-white text-sm font-semibold transition-all duration-300 shadow-md">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Abadikan Momen</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-stone-300/80 pb-10">
+            <div class="lg:col-span-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs font-semibold mb-4 border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    TERBUKA UNTUK SELURUH WARGA KELAS 9I
+                </div>
+                <h1 class="font-serif text-5xl sm:text-7xl leading-[0.95] tracking-tight text-ink">
+                    Setiap sudut kelas menyimpan <span class="italic text-accent">cerita yang tak terganti.</span>
+                </h1>
+            </div>
+            <div class="lg:col-span-4 flex flex-col justify-between space-y-4">
+                <p class="text-stone-600 text-sm leading-relaxed">
+                    Ruang kolaboratif tempat siapa saja di kelas 9I bebas mengunggah potongan foto, video candaan, hingga momen haru sebelum melangkah ke babak baru.
+                </p>
+                <div class="flex items-center gap-6 pt-2">
+                    <div>
+                        <span id="total-count" class="font-serif text-3xl font-bold block">0</span>
+                        <span class="text-xs text-stone-500 uppercase tracking-wider">Arsip Tersimpan</span>
+                    </div>
+                    <div class="h-8 w-[1px] bg-stone-300"></div>
+                    <div>
+                        <span class="font-serif text-3xl font-bold block">∞</span>
+                        <span class="text-xs text-stone-500 uppercase tracking-wider">Cerita Bersama</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Search -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-6">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0" id="mood-filters">
+                <button data-filter="ALL" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-ink text-white transition">Semua Momen</button>
+                <button data-filter="Kocak" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:border-ink transition">😂 Kocak & Receh</button>
+                <button data-filter="Classmeet" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:border-ink transition">🏆 Classmeet & Event</button>
+                <button data-filter="Study Tour" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:border-ink transition">🚌 Study Tour</button>
+                <button data-filter="Nostalgia" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:border-ink transition">✨ Keseharian & Haru</button>
+            </div>
+
+            <div class="relative w-full md:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" placeholder="Cari nama atau cerita..." 
+                    class="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-stone-200 text-sm focus:outline-none focus:border-ink transition">
+            </div>
+        </div>
+    </header>
+
+    <!-- Gallery -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+        <div id="loading-state" class="py-20 text-center">
+            <div class="inline-block w-8 h-8 border-2 border-ink border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p class="text-sm text-stone-500">Menghubungkan ke Firebase 9I...</p>
+        </div>
+
+        <div id="empty-state" class="hidden py-20 text-center bg-white/60 rounded-3xl border border-dashed border-stone-300">
+            <p class="font-serif text-3xl mb-2">Belum ada kenangan di kategori ini</p>
+            <p class="text-sm text-stone-500 mb-6">Jadilah yang pertama mengunggah foto atau video bersejarah kelas 9I!</p>
+            <button onclick="toggleUploadModal(true)" class="px-5 py-2.5 rounded-full bg-ink text-white text-sm font-medium">Unggah Sekarang</button>
+        </div>
+
+        <div id="gallery-grid" class="masonry-grid"></div>
+    </main>
+
+    <!-- UPLOAD MODAL -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 backdrop-blur-sm p-4">
+        <div class="bg-canvas w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-stone-200 flex items-center justify-between bg-white">
+                <div>
+                    <h3 class="font-serif text-2xl">Simpan ke Kapsul 9I</h3>
+                    <p class="text-xs text-stone-500">Foto & video langsung tersinkronisasi untuk semua</p>
+                </div>
+                <button onclick="toggleUploadModal(false)" class="p-2 rounded-full hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="upload-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div id="dropzone" class="relative border-2 border-dashed border-stone-300 hover:border-accent rounded-2xl p-6 text-center bg-white transition cursor-pointer">
+                    <input type="file" id="file-input" accept="image/*,video/*" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <div id="dropzone-placeholder">
+                        <div class="w-12 h-12 rounded-full bg-stone-100 mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="image-plus" class="w-6 h-6 text-accent"></i>
+                        </div>
+                        <p class="text-sm font-semibold">Klik atau tarik foto/video ke sini</p>
+                        <p class="text-xs text-stone-400 mt-1">Mendukung JPG, PNG, WEBP, MP4, MOV</p>
+                    </div>
+                    <div id="preview-container" class="hidden"></div>
+                </div>
+
+                <!-- Progress Bar Upload -->
+                <div id="progress-wrapper" class="hidden space-y-1">
+                    <div class="flex justify-between text-xs font-medium text-stone-600">
+                        <span>Mengunggah ke Cloud...</span>
+                        <span id="progress-text">0%</span>
+                    </div>
+                    <div class="w-full bg-stone-200 rounded-full h-2 overflow-hidden">
+                        <div id="progress-bar" class="bg-accent h-2 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Nama Pengirim</label>
+                        <input type="text" id="author-input" placeholder="Misal: Budi / Absen 07" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-ink">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Suasana Momen</label>
+                        <select id="mood-input" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-ink">
+                            <option value="Nostalgia">✨ Keseharian & Haru</option>
+                            <option value="Kocak">😂 Kocak & Receh</option>
+                            <option value="Classmeet">🏆 Classmeet & Event</option>
+                            <option value="Study Tour">🚌 Study Tour</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Cerita di Balik Momen Ini</label>
+                    <textarea id="caption-input" rows="3" placeholder="Ceritakan kejadian lucu atau kesan di momen ini..." required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-ink"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1">Soundtrack / Lagu (Opsional)</label>
+                    <div class="relative">
+                        <i data-lucide="music" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="song-input" placeholder="Misal: Tulus - Monokrom"
+                            class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-ink">
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-3 rounded-xl bg-ink hover:bg-accent text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                    <span>Unggah Sekarang</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/90 backdrop-blur-md p-4">
+        <div class="bg-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
+            <div id="lightbox-media" class="md:col-span-7 bg-black flex items-center justify-center max-h-[50vh] md:max-h-[90vh] overflow-hidden"></div>
+            <div class="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-canvas overflow-y-auto">
+                <div>
+                    <div class="flex items-center justify-between mb-6">
+                        <span id="lb-mood" class="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-stone-200"></span>
+                        <button onclick="closeLightbox()" class="p-2 rounded-full bg-white hover:bg-stone-200 transition">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="lb-caption" class="font-serif text-2xl sm:text-3xl leading-snug text-ink mb-4"></p>
+                    <div id="lb-song-box" class="hidden items-center gap-2 px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-stone-600 mb-6">
+                        <i data-lucide="disc-3" class="w-4 h-4 text-accent animate-spin"></i>
+                        <span id="lb-song"></span>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-stone-200 flex items-center justify-between">
+                    <div>
+                        <p id="lb-author" class="font-bold text-sm text-ink"></p>
+                        <p id="lb-date" class="text-xs text-stone-500"></p>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-sm font-semibold">
+                        <i data-lucide="heart" class="w-4 h-4 text-accent fill-accent"></i>
+                        <span id="lb-likes">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Controls (Global) -->
+    <script>
+        lucide.createIcons();
+        function toggleUploadModal(show) {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.toggle('hidden', !show);
+            modal.classList.toggle('flex', show);
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-media').innerHTML = '';
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.getElementById('file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const preview = document.getElementById('preview-container');
+            const placeholder = document.getElementById('dropzone-placeholder');
+            const url = URL.createObjectURL(file);
+            placeholder.classList.add('hidden');
+            preview.classList.remove('hidden');
+            preview.innerHTML = file.type.startsWith('video/')
+                ? `<video src="${url}" class="max-h-48 mx-auto rounded-xl" controls></video>`
+                : `<img src="${url}" class="max-h-48 mx-auto rounded-xl object-contain">`;
+        });
+    </script>
+
+    <!-- Firebase SDK (Langsung jalan di GitHub Pages) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+        // =====================================================================
+        // GANTI BAGIAN INI DENGAN firebaseConfig DARI FIREBASE CONSOLE KAMU!
+        // =====================================================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyDFnHuxrQ54PYmX474qDPSIBLduShUZVLg",
+  authDomain: "kenangan-kelas-9i.firebaseapp.com",
+  projectId: "kenangan-kelas-9i",
+  storageBucket: "kenangan-kelas-9i.firebasestorage.app",
+  messagingSenderId: "814709419111",
+  appId: "1:814709419111:web:3e549fd9990e42ba3038c2",
+        };
+        // =====================================================================
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        let allMemories = [];
+        let currentFilter = 'ALL';
+
+        // Real-time listener: otomatis muncul tanpa refresh halaman kalau teman upload!
+        const q = query(collection(db, "memories_9i"), orderBy("timestamp", "desc"));
+        onSnapshot(q, (snapshot) => {
+            document.getElementById('loading-state').classList.add('hidden');
+            allMemories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            document.getElementById('total-count').innerText = allMemories.length;
+            renderGallery();
+        }, (error) => {
+            console.error(error);
+            document.getElementById('loading-state').innerHTML = `<p class="text-red-600 text-sm">Gagal terhubung ke Firebase. Cek firebaseConfig & Rules kamu.</p>`;
+        });
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const empty = document.getElementById('empty-state');
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = allMemories.filter(m => {
+                const matchMood = currentFilter === 'ALL' || m.mood === currentFilter;
+                const matchSearch = (m.caption || '').toLowerCase().includes(search) || (m.author || '').toLowerCase().includes(search);
+                return matchMood && matchSearch;
+            });
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'masonry-item bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-stone-200/80 cursor-pointer group';
+                card.onclick = () => openLightbox(item);
+
+                const mediaHtml = item.media_type === 'video'
+                    ? `<div class="relative">
+                         <video src="${item.media_url}" class="w-full h-auto object-cover" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>
+                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold flex items-center gap-1">VIDEO</span>
+                       </div>`
+                    : `<img src="${item.media_url}" alt="Kenangan 9I" loading="lazy" class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-500">`;
+
+                const songTag = item.song_vibe
+                    ? `<div class="mt-2 inline-flex items-center gap-1.5 text-[11px] text-stone-500 bg-canvas px-2.5 py-1 rounded-full">🎵 ${item.song_vibe}</div>`
+                    : '';
+
+                card.innerHTML = `
+                    ${mediaHtml}
+                    <div class="p-4">
+                        <div class="flex items-center justify-between text-[11px] text-stone-400 mb-1.5">
+                            <span class="font-semibold text-accent uppercase tracking-wider">${item.mood}</span>
+                            <span>${item.date_display || ''}</span>
+                        </div>
+                        <p class="text-sm text-ink font-medium leading-snug line-clamp-3">${item.caption}</p>
+                        ${songTag}
+                        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+                            <span class="text-xs font-semibold text-stone-700">@${item.author}</span>
+                            <button class="like-btn flex items-center gap-1 text-xs text-stone-500 hover:text-accent transition" data-id="${item.id}">
+                                <i data-lucide="heart" class="w-3.5 h-3.5 ${item.likes > 0 ? 'fill-accent text-accent' : ''}"></i>
+                                <span>${item.likes || 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.like-btn').addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    await updateDoc(doc(db, "memories_9i", item.id), { likes: increment(1) });
+                });
+
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Upload Form ke Firebase Storage + Firestore
+        document.getElementById('upload-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const file = document.getElementById('file-input').files[0];
+            if (!file) return;
+
+            const btn = document.getElementById('submit-btn');
+            const progressWrapper = document.getElementById('progress-wrapper');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+
+            btn.disabled = true;
+            progressWrapper.classList.remove('hidden');
+
+            const isVideo = file.type.startsWith('video/');
+            const fileName = `9i_archive/${Date.now()}_${file.name}`;
+            const storageRef = ref(storage, fileName);
+            const uploadTask = uploadBytesResumable(storageRef, file);
+
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                    progressBar.style.width = pct + '%';
+                    progressText.innerText = pct + '%';
+                },
+                (error) => {
+                    alert("Upload gagal: " + error.message);
+                    btn.disabled = false;
+                },
+                async () => {
+                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                    const now = new Date();
+                    const dateDisplay = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                    await addDoc(collection(db, "memories_9i"), {
+                        author: document.getElementById('author-input').value.trim(),
+                        mood: document.getElementById('mood-input').value,
+                        caption: document.getElementById('caption-input').value.trim(),
+                        song_vibe: document.getElementById('song-input').value.trim(),
+                        media_url: downloadURL,
+                        media_type: isVideo ? 'video' : 'image',
+                        date_display: dateDisplay,
+                        timestamp: serverTimestamp(),
+                        likes: 0
+                    });
+
+                    e.target.reset();
+                    document.getElementById('preview-container').classList.add('hidden');
+                    document.getElementById('dropzone-placeholder').classList.remove('hidden');
+                    progressWrapper.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                    btn.disabled = false;
+                    toggleUploadModal(false);
+                }
+            );
+        });
+
+        // Filter, Search & Random
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-ink', 'text-white');
+                    b.classList.add('bg-white', 'text-stone-700');
+                });
+                btn.classList.replace('bg-white', 'bg-ink');
+                btn.classList.replace('text-stone-700', 'text-white');
+                currentFilter = btn.dataset.filter;
+                renderGallery();
+            });
+        });
+        document.getElementById('search-input').addEventListener('input', renderGallery);
+
+        function openLightbox(item) {
+            const modal = document.getElementById('lightbox-modal');
+            const mediaBox = document.getElementById('lightbox-media');
+            mediaBox.innerHTML = item.media_type === 'video'
+                ? `<video src="${item.media_url}" controls autoplay class="w-full h-full max-h-[85vh] object-contain"></video>`
+                : `<img src="${item.media_url}" class="w-full h-full max-h-[85vh] object-contain">`;
+
+            document.getElementById('lb-mood').innerText = item.mood;
+            document.getElementById('lb-caption').innerText = `"${item.caption}"`;
+            document.getElementById('lb-author').innerText = `Diabadikan oleh ${item.author}`;
+            document.getElementById('lb-date').innerText = item.date_display || '';
+            document.getElementById('lb-likes').innerText = item.likes || 0;
+
+            const songBox = document.getElementById('lb-song-box');
+            if (item.song_vibe) {
+                songBox.classList.remove('hidden');
+                songBox.classList.add('flex');
+                document.getElementById('lb-song').innerText = `Vibe Lagu: ${item.song_vibe}`;
+            } else {
+                songBox.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        document.getElementById('random-btn').addEventListener('click', () => {
+            if (allMemories.length > 0) {
+                openLightbox(allMemories[Math.floor(Math.random() * allMemories.length)]);
+            }
+        });
+    </script>
+</body>
+</html>
